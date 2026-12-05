@@ -1,0 +1,170 @@
+
+#!/usr/bin/env python3
+
+import ast
+import csv
+try:
+    import readline
+except ImportError:
+    pass
+
+variables = {}
+
+
+def get_value(value):
+    value = value.strip()
+
+    try:
+        return ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        if value in variables:
+            return variables[value]
+
+        raise ValueError(f"Unknown value: {value}")
+
+
+def run_code(code):
+    code = code.strip()
+
+    if code == "help":
+        print(r"""
+╔══════════════════════════════════════════════════════════╗
+║                    NOVA COMMAND CENTER                   ║
+║                  Programming Language                    ║
+╠══════════════════════════════════════════════════════════╣
+║                                                          ║
+║  VARIABLES                                                ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ set      │ Create or update a variable             │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  OUTPUT                                                   ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ display  │ Display text or variable values         │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  INPUT                                                    ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ input    │ Receive user input                      │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  UTILITIES                                                ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ clear    │ Clear the terminal                      │   ║
+║  │ help     │ Show this command center                │   ║
+║  │ exit     │ Exit NOVA                               │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+╠══════════════════════════════════════════════════════════╣
+║  Type a command at the ⟢ prompt to get started.          ║
+╚══════════════════════════════════════════════════════════╝
+""")
+        return
+
+    if code == "clear":
+        import os
+        os.system("cls" if os.name == "nt" else "clear")
+        return
+
+    if code.startswith("set "):
+        statement = code[4:]
+
+        if "=" not in statement:
+            print("NOVA Error: Missing =")
+            return
+
+        name, value = statement.split("=", 1)
+        name = name.strip()
+
+        if not name.isidentifier():
+            print("NOVA Error: Invalid variable name")
+            return
+
+        try:
+            variables[name] = get_value(value)
+        except ValueError as error:
+            print(f"NOVA Error: {error}")
+
+    elif code.startswith("display "):
+        try:
+            values = next(csv.reader([code[8:]], skipinitialspace=True, quoting=csv.QUOTE_NONE))
+            result = []
+
+            for v in values:
+                v = v.strip()
+                if v.startswith('"') and v.endswith('"'):
+                    result.append(v[1:-1])
+                    continue
+                try:
+                    result.append(str(ast.literal_eval(v)))
+                except (ValueError, SyntaxError):
+                    if v in variables:
+                        result.append(str(variables[v]))
+                    else:
+                        raise ValueError(f"Unknown value: {v}")
+
+            print(" ".join(result))
+
+        except ValueError as error:
+            print(f"NOVA Error: {error}")
+
+    elif code.startswith("input "):
+        name = code[6:].strip()
+
+        if not name.isidentifier():
+            print("NOVA Error: Invalid variable name")
+            return
+
+        variables[name] = input()
+
+    else:
+        print("NOVA Error: Unknown command")
+
+
+def main():
+    import sys
+    from pathlib import Path
+
+    if len(sys.argv) > 1:
+        file_path = Path(sys.argv[1])
+
+        if not file_path.is_file():
+            print(f"NOVA Error: File not found: {file_path}")
+            return
+
+        print(f"Running {file_path.name}...")
+
+        try:
+            for line_number, line in enumerate(
+                file_path.read_text().splitlines(), start=1
+            ):
+                if line.strip():
+                    print(f"[Line {line_number}]")
+                    run_code(line)
+
+        except OSError as error:
+            print(f"NOVA Error: {error}")
+
+        return
+    print()
+    print(":::::::::::NOVA Programming Language:::::::::::")
+    print("Type 'exit' to quit\n")
+
+    while True:
+        try:
+            code = input("⟢ ")
+
+            if code.strip() == "exit":
+                print("Goodbye!")
+                break
+
+            if code.strip():
+                run_code(code)
+
+        except KeyboardInterrupt:
+            print("\nGoodbye!")
+            break
+
+
+if __name__ == "__main__":
+    main()

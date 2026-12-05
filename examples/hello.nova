@@ -1,0 +1,3 @@
+display "Hello from NOVA!"
+set name = "World"
+display "Welcome", name

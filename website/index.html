@@ -135,7 +135,7 @@
         }
 
         .code-window {
-            margin-top: 55px;
+            margin-top: 120px;
             background: #111F32;
             border: 1px solid #29425F;
             border-radius: 12px;
@@ -313,17 +313,14 @@
             </div>
 
             <div class="code-content">
-                <div class="code-command">
-                    ⟢ display "Hello, World!"
-                </div>
+                <div class="code-command typing-line"
+                     data-text='⟢ display "Hello, World!"'></div>
 
-                <div class="code-output">
-                    Hello, World!
-                </div>
+                <div class="code-output typing-line"
+                     data-text="Hello, World!"></div>
 
-                <div class="code-comment">
-                    Simple syntax. Your first program.
-                </div>
+                <div class="code-comment typing-line"
+                     data-text="Simple syntax. Your first program."></div>
             </div>
         </div>
 
@@ -372,6 +369,74 @@
 <footer>
     ⟢ NOVA Programming Language · Official Website
 </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const preview = document.querySelector(".code-window");
+    const lines = document.querySelectorAll(".typing-line");
+
+    if (!preview || lines.length !== 3) return;
+
+    let animationId = 0;
+
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function typeLine(element, speed, id) {
+        const text = element.dataset.text;
+
+        for (const char of text) {
+            if (id !== animationId) return;
+
+            element.textContent += char;
+            await sleep(speed);
+        }
+    }
+
+    function clearPreview() {
+        animationId++;
+
+        lines.forEach(line => {
+            line.textContent = "";
+        });
+    }
+
+    async function startTyping() {
+        const id = ++animationId;
+
+        lines.forEach(line => {
+            line.textContent = "";
+        });
+
+        await typeLine(lines[0], 65, id);
+        if (id !== animationId) return;
+
+        await sleep(500);
+        if (id !== animationId) return;
+
+        await typeLine(lines[1], 65, id);
+        if (id !== animationId) return;
+
+        await sleep(400);
+        if (id !== animationId) return;
+
+        await typeLine(lines[2], 40, id);
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                startTyping();
+            } else {
+                clearPreview();
+            }
+        });
+    }, {
+        threshold: 0.4
+    });
+
+    observer.observe(preview);
+});
+</script>
 
 </body>
 </html>

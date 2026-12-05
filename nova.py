@@ -17,10 +17,24 @@ def get_value(value):
     try:
         return ast.literal_eval(value)
     except (ValueError, SyntaxError):
-        if value in variables:
-            return variables[value]
+        pass
 
+    if value in variables:
+        return variables[value]
+
+    try:
+        allowed_names = {
+            name: variable_value
+            for name, variable_value in variables.items()
+            if isinstance(variable_value, (int, float))
+            and not isinstance(variable_value, bool)
+        }
+
+        return eval(value, {"__builtins__": {}}, allowed_names)
+
+    except Exception:
         raise ValueError(f"Unknown value: {value}")
+
 
 
 def run_code(code):
@@ -54,6 +68,25 @@ def run_code(code):
 ║  │ elif     │ Check another condition                 │   ║
 ║  │ else     │ Run code when no condition matches      │   ║
 ║  │ end      │ End a condition block                    │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  MATHEMATICS                                              ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ +        │ Addition                                │   ║
+║  │ -        │ Subtraction                             │   ║
+║  │ *        │ Multiplication                          │   ║
+║  │ /        │ Division                                │   ║
+║  │ %        │ Modulus                                 │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  COMPARISON                                               ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ ==       │ Equal to                                │   ║
+║  │ !=       │ Not equal to                            │   ║
+║  │ >        │ Greater than                            │   ║
+║  │ <        │ Less than                               │   ║
+║  │ >=       │ Greater than or equal to                │   ║
+║  │ <=       │ Less than or equal to                   │   ║
 ║  └──────────┴─────────────────────────────────────────┘   ║
 ║                                                          ║
 ║  UTILITIES                                                ║
@@ -100,16 +133,7 @@ def run_code(code):
 
             for v in values:
                 v = v.strip()
-                if v.startswith('"') and v.endswith('"'):
-                    result.append(v[1:-1])
-                    continue
-                try:
-                    result.append(str(ast.literal_eval(v)))
-                except (ValueError, SyntaxError):
-                    if v in variables:
-                        result.append(str(variables[v]))
-                    else:
-                        raise ValueError(f"Unknown value: {v}")
+                result.append(str(get_value(v)))
 
             print(" ".join(result))
 

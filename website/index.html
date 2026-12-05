@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meet NOVA — a programming language built to make coding simple and accessible.">
+    <title>NOVA Programming Language</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #080F1C;
+            color: #FFFFFF;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        header {
+            height: 75px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #26364B;
+            position: sticky;
+            top: 0;
+            background: rgba(8, 15, 28, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            color: #B6C5D8;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #55C7FF;
+        }
+
+        .download-nav {
+            background: #168BCB;
+            color: white;
+            padding: 9px 17px;
+            border-radius: 7px;
+        }
+
+        .hero {
+            max-width: 1100px;
+            margin: auto;
+            padding: 110px 30px 90px;
+        }
+
+        .tag {
+            display: inline-block;
+            color: #55C7FF;
+            background: #10283D;
+            border: 1px solid #245477;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: clamp(42px, 7vw, 68px);
+            line-height: 1.12;
+            margin-top: 25px;
+        }
+
+        .blue {
+            color: #55C7FF;
+        }
+
+        .hero-description {
+            color: #C0CCDB;
+            max-width: 560px;
+            font-size: 17px;
+            margin-top: 20px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 21px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .button-primary {
+            background: #168BCB;
+            color: white;
+        }
+
+        .button-secondary {
+            border: 1px solid #38516D;
+            color: #D5E3F2;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+
+        .code-window {
+            margin-top: 55px;
+            background: #111F32;
+            border: 1px solid #29425F;
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 650px;
+        }
+
+        .code-header {
+            padding: 13px 18px;
+            background: #14243A;
+            border-bottom: 1px solid #29425F;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #AFC4DA;
+            font-size: 12px;
+        }
+
+        .code-content {
+            padding: 25px;
+            font-family: monospace;
+            font-size: 15px;
+        }
+
+        .code-command {
+            color: #65D5FF;
+        }
+
+        .code-output {
+            margin-top: 13px;
+            color: white;
+        }
+
+        .code-comment {
+            color: #8296AF;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .features {
+            padding: 75px 8%;
+            background: #0D1929;
+            border-top: 1px solid #26364B;
+        }
+
+        .features-container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .features h2 {
+            font-size: 34px;
+            margin-bottom: 28px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .feature-card {
+            background: #111F32;
+            border: 1px solid #263D58;
+            padding: 25px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: #55C7FF;
+            transform: translateY(-3px);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .feature-card p {
+            color: #B6C5D8;
+            font-size: 14px;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            background: #080F1C;
+            color: #91A6BF;
+            font-size: 12px;
+            border-top: 1px solid #26364B;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 0 5%;
+            }
+
+            nav {
+                gap: 12px;
+                font-size: 12px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .hero {
+                padding: 75px 22px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                padding: 55px 22px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            nav {
+                gap: 8px;
+            }
+
+            nav a {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="#" class="logo">⟢ NOVA</a>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#docs">Docs</a>
+        <a href="#examples">Examples</a>
+        <a href="#download" class="download-nav">Download</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero" id="home">
+
+        <span class="tag">INTRODUCING NOVA</span>
+
+        <h1>
+            A new way to write code.<br>
+            <span class="blue">Simple. Powerful. Yours.</span>
+        </h1>
+
+        <p class="hero-description">
+            Meet NOVA — a programming language built to make
+            coding feel simple and accessible.
+        </p>
+
+        <div class="hero-buttons" id="download">
+            <a href="download.html" class="button button-primary">
+                Download NOVA
+            </a>
+
+            <a href="#docs" class="button button-secondary">
+                Explore the language
+            </a>
+        </div>
+
+        <div class="code-window" id="examples">
+            <div class="code-header">
+                <span>hello.nova</span>
+                <span>● NOVA</span>
+            </div>
+
+            <div class="code-content">
+                <div class="code-command">
+                    ⟢ display "Hello, World!"
+                </div>
+
+                <div class="code-output">
+                    Hello, World!
+                </div>
+
+                <div class="code-comment">
+                    Simple syntax. Your first program.
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="features" id="docs">
+        <div class="features-container">
+
+            <h2>Why NOVA?</h2>
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <h3>Easy to learn</h3>
+                    <p>
+                        Readable commands and simple syntax.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Cross-platform</h3>
+                    <p>
+                        Windows, Linux and macOS.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Your own language</h3>
+                    <p>
+                        A programming language with its own identity.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Free to start</h3>
+                    <p>
+                        Get started without paying.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    ⟢ NOVA Programming Language · Official Website
+</footer>
+
+</body>
+</html>

@@ -9,9 +9,13 @@ echo "Installing NOVA..."
 mkdir -p "$INSTALL_DIR"
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-PROJECT_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 
-cp "$PROJECT_DIR/release/linux/nova" "$INSTALL_DIR/nova"
+if [ ! -f "$SCRIPT_DIR/nova" ]; then
+    echo "NOVA executable not found!"
+    exit 1
+fi
+
+cp "$SCRIPT_DIR/nova" "$INSTALL_DIR/nova"
 chmod +x "$INSTALL_DIR/nova"
 
 echo "NOVA installed successfully!"

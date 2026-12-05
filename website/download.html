@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download NOVA — NOVA Programming Language</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080F1C;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        header {
+            height: 75px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #26364B;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            text-decoration: none;
+            color: white;
+        }
+
+        header a.back {
+            color: #55C7FF;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+            padding: 75px 25px;
+            text-align: center;
+        }
+
+        .tag {
+            display: inline-block;
+            color: #55C7FF;
+            background: #10283D;
+            border: 1px solid #245477;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 46px;
+            margin-top: 22px;
+        }
+
+        .description {
+            color: #B6C5D8;
+            margin: 15px auto 45px;
+            max-width: 550px;
+        }
+
+        .downloads {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+            text-align: left;
+        }
+
+        .card {
+            background: #111F32;
+            border: 1px solid #29425F;
+            padding: 27px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            border-color: #55C7FF;
+            transform: translateY(-3px);
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #AFC4DA;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .download-button {
+            display: inline-block;
+            background: #168BCB;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .download-button:hover {
+            background: #20A5E8;
+        }
+
+        .status {
+            display: block;
+            color: #8296AF;
+            font-size: 11px;
+            margin-top: 13px;
+        }
+
+        .notice {
+            margin-top: 30px;
+            padding: 17px;
+            background: #111F32;
+            border: 1px solid #263D58;
+            border-radius: 9px;
+            color: #AFC4DA;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #91A6BF;
+            border-top: 1px solid #26364B;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .downloads {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">⟢ NOVA</a>
+    <a href="index.html" class="back">← Back to Home</a>
+</header>
+
+<main>
+    <span class="tag">GET STARTED WITH NOVA</span>
+
+    <h1>Download <span style="color:#55C7FF">NOVA.</span></h1>
+
+    <p class="description">
+        Choose your operating system and get ready to write
+        your first NOVA program.
+    </p>
+
+    <div class="downloads">
+
+        <div class="card">
+            <h2>Windows</h2>
+            <p>For Windows 10 and Windows 11 computers.</p>
+            <span class="status">Build available for testing</span>
+        </div>
+
+        <div class="card">
+            <h2>Linux</h2>
+            <p>For Linux distributions on x86-64 systems.</p>
+            <span class="status">Linux build created</span>
+        </div>
+
+        <div class="card">
+            <h2>macOS</h2>
+            <p>For Apple Mac computers.</p>
+            <span class="status">Build available for testing</span>
+        </div>
+
+        <div class="card">
+            <h2>Source Code</h2>
+            <p>Explore the NOVA interpreter on GitHub.</p>
+            <a
+                href="https://github.com/shrayanadhikari5-alt/Nova"
+                class="download-button"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                View on GitHub
+            </a>
+        </div>
+
+    </div>
+
+    <div class="notice">
+        Official downloadable installers are being prepared.
+        Download links will appear here when the releases are ready.
+    </div>
+</main>
+
+<footer>
+    ⟢ NOVA Programming Language · Official Website
+</footer>
+
+</body>
+</html>

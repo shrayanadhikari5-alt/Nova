@@ -8,7 +8,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - runner: macos-latest
+            architecture: ARM64
+          - runner: macos-15-intel
+            architecture: Intel
+
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Download NOVA source
@@ -25,8 +33,15 @@ jobs:
       - name: Build NOVA executable
         run: pyinstaller --onefile --name nova nova.py
 
-      - name: Upload macOS executable
+      - name: Package macOS release
+        run: |
+          cp installers/linux/install.sh dist/install.sh
+          chmod +x dist/install.sh
+          cd dist
+          zip -j NOVA-macOS-${{ matrix.architecture }}.zip nova install.sh
+
+      - name: Upload macOS package
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-macOS
-          path: dist/nova
+          name: NOVA-macOS-${{ matrix.architecture }}
+          path: dist/NOVA-macOS-${{ matrix.architecture }}.zip

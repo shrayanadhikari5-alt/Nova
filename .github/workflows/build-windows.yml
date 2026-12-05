@@ -25,8 +25,14 @@ jobs:
       - name: Build NOVA executable
         run: pyinstaller --onefile --name nova nova.py
 
-      - name: Upload Windows executable
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          Copy-Item installers/windows/install.ps1 dist/install.ps1
+          Compress-Archive -Path dist/nova.exe, dist/install.ps1 -DestinationPath dist/NOVA-Windows-x64.zip
+
+      - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-Windows-x64
-          path: dist/nova.exe
+          path: dist/NOVA-Windows-x64.zip

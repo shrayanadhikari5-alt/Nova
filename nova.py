@@ -48,6 +48,14 @@ def run_code(code):
 ║  │ input    │ Receive user input                      │   ║
 ║  └──────────┴─────────────────────────────────────────┘   ║
 ║                                                          ║
+║  CONDITIONS                                               ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ if       │ Check a condition                       │   ║
+║  │ elif     │ Check another condition                 │   ║
+║  │ else     │ Run code when no condition matches      │   ║
+║  │ end      │ End a condition block                    │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
 ║  UTILITIES                                                ║
 ║  ┌──────────┬─────────────────────────────────────────┐   ║
 ║  │ clear    │ Clear the terminal                      │   ║
@@ -121,6 +129,90 @@ def run_code(code):
         print("NOVA Error: Unknown command")
 
 
+
+def execute_block(lines):
+    i = 0
+
+    while i < len(lines):
+        code = lines[i].strip()
+
+        if not code:
+            i += 1
+            continue
+
+        if code.startswith("if "):
+            branches = [(code[3:].strip(), [])]
+            else_lines = None
+            current = branches[0][1]
+            depth = 1
+            i += 1
+
+            while i < len(lines):
+                line = lines[i].strip()
+
+                if line.startswith("if "):
+                    depth += 1
+
+                elif line == "end":
+                    depth -= 1
+                    if depth == 0:
+                        break
+
+                elif depth == 1 and line.startswith("elif "):
+                    branches.append((line[5:].strip(), []))
+                    current = branches[-1][1]
+                    i += 1
+                    continue
+
+                elif depth == 1 and line == "else":
+                    else_lines = []
+                    current = else_lines
+                    i += 1
+                    continue
+
+                current.append(lines[i])
+                i += 1
+
+            if depth != 0:
+                print("NOVA Error: Missing end")
+                return
+
+            try:
+                executed = False
+
+                for condition, branch_lines in branches:
+                    result = eval(
+                        condition,
+                        {"__builtins__": {}},
+                        variables
+                    )
+
+                    if result:
+                        execute_block(branch_lines)
+                        executed = True
+                        break
+
+                if not executed and else_lines is not None:
+                    execute_block(else_lines)
+
+            except Exception:
+                print("NOVA Error: Invalid condition")
+
+        elif code in ("else", "elif") or code.startswith("elif "):
+            print(f"NOVA Error: Unexpected {code}")
+            return
+
+        elif code == "end":
+            print("NOVA Error: Unexpected end")
+            return
+
+        else:
+            run_code(code)
+
+        i += 1
+
+
+
 def main():
     import sys
     from pathlib import Path
@@ -135,35 +227,53 @@ def main():
         print(f"Running {file_path.name}...")
 
         try:
-            for line_number, line in enumerate(
-                file_path.read_text().splitlines(), start=1
-            ):
-                if line.strip():
-                    print(f"[Line {line_number}]")
-                    run_code(line)
-
+            execute_block(file_path.read_text().splitlines())
         except OSError as error:
             print(f"NOVA Error: {error}")
 
         return
+
+
     print()
     print(":::::::::::NOVA Programming Language:::::::::::")
     print("Type 'exit' to quit\n")
 
+    pending_block = []
+    depth = 0
+
     while True:
         try:
-            code = input("⟢ ")
+            prompt = "... " if depth > 0 else "⟢ "
+            code = input(prompt)
+            stripped = code.strip()
 
-            if code.strip() == "exit":
+            if stripped == "exit" and depth == 0:
                 print("Goodbye!")
                 break
 
-            if code.strip():
+            if depth > 0:
+                pending_block.append(code)
+
+                if stripped.startswith("if "):
+                    depth += 1
+                elif stripped == "end":
+                    depth -= 1
+
+                if depth == 0:
+                    execute_block(pending_block)
+                    pending_block = []
+
+            elif stripped.startswith("if "):
+                pending_block = [code]
+                depth = 1
+
+            elif stripped:
                 run_code(code)
 
         except KeyboardInterrupt:
             print("\nGoodbye!")
             break
+
 
 
 if __name__ == "__main__":

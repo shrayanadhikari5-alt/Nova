@@ -38,9 +38,13 @@ def get_value(value):
     except Exception:
         raise ValueError(f"Unknown value: {value}")
 
+def report_error(message, line_number=None):
+    if line_number is None:
+        print(f"NOVA Error: {message}")
+    else:
+        print(f"NOVA Error (Line {line_number}): {message}")
 
-
-def run_code(code):
+def run_code(code, line_number=None):
     code = code.strip()
 
     if not code or code.startswith("#"):
@@ -144,7 +148,7 @@ def run_code(code):
         statement = code[4:]
 
         if "=" not in statement:
-            print("NOVA Error: Missing =")
+            report_error("Missing =", line_number)
             return
 
         name, value = statement.split("=", 1)
@@ -176,7 +180,7 @@ def run_code(code):
                 raise ValueError("Invalid assignment target")
 
         except (ValueError, SyntaxError, IndexError, TypeError) as error:
-            print(f"NOVA Error: {error}")
+            report_error(error, line_number)
 
 
     elif code.startswith("append "):
@@ -197,7 +201,7 @@ def run_code(code):
             variables[name].append(get_value(parts[1]))
 
         except ValueError as error:
-            print(f"NOVA Error: {error}")
+            report_error(error, line_number)
 
 
     elif code.startswith("remove "):
@@ -219,7 +223,7 @@ def run_code(code):
             variables[name].remove(item)
 
         except ValueError as error:
-            print(f"NOVA Error: {error}")
+            report_error(error, line_number)
 
 
 
@@ -235,26 +239,35 @@ def run_code(code):
             print(" ".join(result))
 
         except ValueError as error:
-            print(f"NOVA Error: {error}")
+            report_error(error, line_number)
 
     elif code.startswith("input "):
         name = code[6:].strip()
 
         if not name.isidentifier():
-            print("NOVA Error: Invalid variable name")
+            report_error("Invalid variable name", line_number)
             return
 
         variables[name] = input()
 
     else:
-        print("NOVA Error: Unknown command")
+        report_error("Unknown command", line_number)
 
 
-def execute_block(lines):
+def execute_block(lines, start_line=1, show_line_numbers=True):
+    numbered_lines = []
+
+    for offset, item in enumerate(lines):
+        if isinstance(item, tuple):
+            numbered_lines.append(item)
+        else:
+            numbered_lines.append((item, start_line + offset))
+
     i = 0
 
-    while i < len(lines):
-        code = lines[i].strip()
+    while i < len(numbered_lines):
+        raw_code, line_number = numbered_lines[i]
+        code = raw_code.strip()
 
         if not code or code.startswith("#"):
             i += 1
@@ -262,14 +275,15 @@ def execute_block(lines):
 
         # IF / ELIF / ELSE
         if code.startswith("if "):
-            branches = [(code[3:].strip(), [])]
+            branches = [(code[3:].strip(), [], line_number if show_line_numbers else None)]
             else_lines = None
             current = branches[0][1]
             depth = 1
             i += 1
 
-            while i < len(lines):
-                line = lines[i].strip()
+            while i < len(numbered_lines):
+                line, current_line = numbered_lines[i]
+                line = line.strip()
 
                 if line.startswith(("if ", "repeat ", "while ")):
                     depth += 1
@@ -280,7 +294,7 @@ def execute_block(lines):
                         break
 
                 elif depth == 1 and line.startswith("elif "):
-                    branches.append((line[5:].strip(), []))
+                    branches.append((line[5:].strip(), [], current_line))
                     current = branches[-1][1]
                     i += 1
                     continue
@@ -291,33 +305,29 @@ def execute_block(lines):
                     i += 1
                     continue
 
-                current.append(lines[i])
+                current.append(numbered_lines[i])
                 i += 1
 
             if depth != 0:
-                print("NOVA Error: Missing end")
+                report_error("Missing end", line_number if show_line_numbers else None)
                 return
 
             try:
                 executed = False
 
-                for condition, branch_lines in branches:
-                    result = eval(
-                        condition,
-                        {"__builtins__": {}},
-                        variables
-                    )
+                for condition, branch_lines, branch_line in branches:
+                    result = eval(condition, {"__builtins__": {}}, variables)
 
                     if result:
-                        execute_block(branch_lines)
+                        execute_block(branch_lines, show_line_numbers=show_line_numbers)
                         executed = True
                         break
 
                 if not executed and else_lines is not None:
-                    execute_block(else_lines)
+                    execute_block(else_lines, show_line_numbers=show_line_numbers)
 
             except Exception:
-                print("NOVA Error: Invalid condition")
+                report_error("Invalid condition", line_number if show_line_numbers else None)
 
         # REPEAT LOOP
         elif code.startswith("repeat "):
@@ -334,8 +344,9 @@ def execute_block(lines):
                 depth = 1
                 i += 1
 
-                while i < len(lines):
-                    line = lines[i].strip()
+                while i < len(numbered_lines):
+                    line, current_line = numbered_lines[i]
+                    line = line.strip()
 
                     if line.startswith(("if ", "repeat ", "while ")):
                         depth += 1
@@ -345,18 +356,18 @@ def execute_block(lines):
                         if depth == 0:
                             break
 
-                    body.append(lines[i])
+                    body.append(numbered_lines[i])
                     i += 1
 
                 if depth != 0:
-                    print("NOVA Error: Missing end")
+                    report_error("Missing end", line_number if show_line_numbers else None)
                     return
 
                 for _ in range(count):
-                    execute_block(body)
+                    execute_block(body, show_line_numbers=show_line_numbers)
 
             except ValueError as error:
-                print(f"NOVA Error: {error}")
+                report_error(error, line_number if show_line_numbers else None)
 
         # WHILE LOOP
         elif code.startswith("while "):
@@ -365,8 +376,9 @@ def execute_block(lines):
             depth = 1
             i += 1
 
-            while i < len(lines):
-                line = lines[i].strip()
+            while i < len(numbered_lines):
+                line, current_line = numbered_lines[i]
+                line = line.strip()
 
                 if line.startswith(("if ", "repeat ", "while ")):
                     depth += 1
@@ -376,40 +388,39 @@ def execute_block(lines):
                     if depth == 0:
                         break
 
-                body.append(lines[i])
+                body.append(numbered_lines[i])
                 i += 1
 
             if depth != 0:
-                print("NOVA Error: Missing end")
+                report_error("Missing end", line_number if show_line_numbers else None)
                 return
 
             try:
                 iterations = 0
 
                 while eval(condition, {"__builtins__": {}}, variables):
-                    execute_block(body)
+                    execute_block(body, show_line_numbers=show_line_numbers)
                     iterations += 1
 
                     if iterations >= 10000:
-                        print("NOVA Error: While loop limit reached")
+                        report_error("While loop limit reached", line_number if show_line_numbers else None)
                         break
 
             except Exception:
-                print("NOVA Error: Invalid while condition")
+                report_error("Invalid while condition", line_number if show_line_numbers else None)
 
         elif code.startswith("elif ") or code == "else":
-            print(f"NOVA Error: Unexpected {code}")
+            report_error(f"Unexpected {code}", line_number if show_line_numbers else None)
             return
 
         elif code == "end":
-            print("NOVA Error: Unexpected end")
+            report_error("Unexpected end", line_number if show_line_numbers else None)
             return
 
         else:
-            run_code(code)
+            run_code(code, line_number if show_line_numbers else None)
 
         i += 1
-
 
 
 def main():
@@ -428,7 +439,7 @@ def main():
         try:
             execute_block(file_path.read_text().splitlines())
         except OSError as error:
-            print(f"NOVA Error: {error}")
+            report_error(error, line_number)
 
         return
 
@@ -439,11 +450,13 @@ def main():
 
     pending_block = []
     depth = 0
+    line_number = 0
 
     while True:
         try:
             prompt = "... " if depth > 0 else "⟢ "
             code = input(prompt)
+            line_number += 1
             stripped = code.strip()
 
             if stripped == "exit" and depth == 0:
@@ -451,7 +464,7 @@ def main():
                 break
 
             if depth > 0:
-                pending_block.append(code)
+                pending_block.append((code, line_number))
 
                 if stripped.startswith(("if ", "repeat ", "while ")):
                     depth += 1
@@ -460,11 +473,11 @@ def main():
                     depth -= 1
 
                 if depth == 0:
-                    execute_block(pending_block)
+                    execute_block(pending_block, show_line_numbers=False)
                     pending_block = []
 
             elif stripped.startswith(("if ", "repeat ", "while ")): 
-                pending_block = [code]
+                pending_block = [(code, line_number)]
                 depth = 1
 
             elif stripped:

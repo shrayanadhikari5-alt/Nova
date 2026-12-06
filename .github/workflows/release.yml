@@ -40,6 +40,12 @@ jobs:
       - name: Install PyInstaller
         run: python -m pip install pyinstaller
 
+      - name: Generate version file
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION = \"$VERSION\"" > _nova_build_version.py
+
       - name: Build executable
         run: pyinstaller --onefile --name nova nova.py
 

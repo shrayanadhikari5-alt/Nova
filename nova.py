@@ -10,9 +10,12 @@ try:
 except ImportError:
     pass
 
+try:
+    from _nova_build_version import VERSION
+except ImportError:
+    VERSION = "0.1.3"
+
 variables = {}
-
-
 
 def get_value(value):
     value = value.strip()
@@ -473,7 +476,7 @@ def main():
 
 if __name__ == "__main__":
     if "--version" in sys.argv:
-        print("NOVA 0.1.2")
+        print(f"NOVA {VERSION}")
         sys.exit(0)
 
     main()

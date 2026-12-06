@@ -62,8 +62,15 @@ jobs:
             /bin/bash -c '
               curl -fsSLO https://www.python.org/ftp/python/3.12.12/Python-3.12.12.tgz
               tar -xzf Python-3.12.12.tgz
-              cd Python-3.12.12
-              CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install
+              yum install -y zlib-devel bzip2-devel libffi-devel xz-devel perl
+              curl -fsSLO https://www.openssl.org/source/openssl-3.5.10.tar.gz
+              tar -xzf openssl-3.5.10.tar.gz
+              cd openssl-3.5.10
+              CFLAGS="-O2 -march=x86-64 -mtune=generic" ./Configure linux-x86_64 --prefix=/opt/nova-openssl --openssldir=/etc/pki/tls shared
+              make -j2
+              make install_sw
+              cd /io/Python-3.12.12
+              CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install --with-openssl=/opt/nova-openssl --with-openssl-rpath=auto
               make -j2
               make install
               export LD_LIBRARY_PATH=/opt/nova-python/lib

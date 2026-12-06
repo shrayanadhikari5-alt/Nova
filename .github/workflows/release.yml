@@ -70,7 +70,7 @@ jobs:
               make -j2
               make install_sw
               cd /io/Python-3.12.12
-              CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install --with-openssl=/opt/nova-openssl --with-openssl-rpath=auto
+              CPPFLAGS="-I/opt/nova-openssl/include" LDFLAGS="-L/opt/nova-openssl/lib64 -L/opt/nova-openssl/lib" PKG_CONFIG_PATH="/opt/nova-openssl/lib64/pkgconfig:/opt/nova-openssl/lib/pkgconfig" CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install --with-openssl=/opt/nova-openssl --with-openssl-rpath=auto
               make -j2
               make install
               export LD_LIBRARY_PATH=/opt/nova-python/lib

@@ -492,5 +492,10 @@ if __name__ == "__main__":
         print(f"NOVA {VERSION}")
         sys.exit(0)
 
+    elif "--update" in sys.argv:
+        from updater import update_nova
+        update_nova(VERSION)
+        sys.exit(0)
+
     main()
 

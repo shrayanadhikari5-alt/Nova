@@ -77,10 +77,23 @@ def update_nova(current_version):
             release = json.loads(response.read().decode("utf-8"))
 
         latest = release["tag_name"].removeprefix("v")
-        print(f"Current version: {current_version}")
+        try:
+            installed_result = subprocess.run(
+                [str(install_path), "--version"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=True
+            )
+            installed_version = installed_result.stdout.strip().split()[-1]
+        except Exception:
+            print("Could not detect the installed NOVA version.")
+            return
+
+        print(f"Current version: {installed_version}")
         print(f"Latest version:  {latest}")
 
-        if latest == current_version:
+        if latest == installed_version:
             print("\nNOVA is already up to date!")
             return
 

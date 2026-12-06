@@ -33,11 +33,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: runner.os != 'Linux'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install PyInstaller
+        if: runner.os != 'Linux'
         run: python -m pip install pyinstaller
 
       - name: Generate version file
@@ -46,8 +48,22 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           echo "VERSION = \"$VERSION\"" > _nova_build_version.py
 
-      - name: Build executable
+      - name: Build executable (Windows and macOS)
+        if: runner.os != 'Linux'
         run: pyinstaller --onefile --name nova nova.py
+
+      - name: Build executable (Linux compatible)
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm \
+            -v "$PWD:/io" \
+            -w /io \
+            quay.io/pypa/manylinux2014_x86_64 \
+            /bin/bash -c '
+              PY=/opt/python/cp312-cp312/bin/python
+              $PY -m pip install --disable-pip-version-check pyinstaller
+              $PY -m PyInstaller --clean --onefile --name nova nova.py
+            '
 
       - name: Package Windows
         if: runner.os == 'Windows'

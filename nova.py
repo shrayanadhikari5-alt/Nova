@@ -11,6 +11,7 @@ except ImportError:
 variables = {}
 
 
+
 def get_value(value):
     value = value.strip()
 
@@ -19,14 +20,11 @@ def get_value(value):
     except (ValueError, SyntaxError):
         pass
 
-    if value in variables:
-        return variables[value]
-
     try:
         allowed_names = {
             name: variable_value
             for name, variable_value in variables.items()
-            if isinstance(variable_value, (int, float))
+            if isinstance(variable_value, (int, float, list, tuple, str))
             and not isinstance(variable_value, bool)
         }
 
@@ -39,6 +37,9 @@ def get_value(value):
 
 def run_code(code):
     code = code.strip()
+
+    if not code or code.startswith("#"):
+        return
 
     if code == "help":
         print(r"""
@@ -67,7 +68,7 @@ def run_code(code):
 ║  │ if       │ Check a condition                       │   ║
 ║  │ elif     │ Check another condition                 │   ║
 ║  │ else     │ Run code when no condition matches      │   ║
-║  │ end      │ End a condition block                    │   ║
+║  │ end      │ End a condition block                   │   ║
 ║  └──────────┴─────────────────────────────────────────┘   ║
 ║                                                          ║
 ║  MATHEMATICS                                              ║
@@ -89,6 +90,32 @@ def run_code(code):
 ║  │ <=       │ Less than or equal to                   │   ║
 ║  └──────────┴─────────────────────────────────────────┘   ║
 ║                                                          ║
+║  COMMENTS                                                 ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ #        │ Write a comment                         │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  LISTS                                                    ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ []       │ Create a list                           │   ║
+║  │ [index]  │ Access a list item                      │   ║
+║  │ append   │ Add an item to a list                   │   ║
+║  │ remove   │ Remove an item from a list              │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
+║  LOOPS                                                    ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ repeat   │ Repeat code a number of times           │   ║
+║  │ while    │ Repeat while a condition is true        │   ║
+║  │ end      │ End a loop                              │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║ 
+║                                                          ║ 
+║  FUNCTIONS                                                ║
+║  ┌──────────┬─────────────────────────────────────────┐   ║
+║  │ function │ Define a function                       │   ║
+║  │ call     │ Call a function                         │   ║
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
 ║  UTILITIES                                                ║
 ║  ┌──────────┬─────────────────────────────────────────┐   ║
 ║  │ clear    │ Clear the terminal                      │   ║
@@ -107,6 +134,7 @@ def run_code(code):
         os.system("cls" if os.name == "nt" else "clear")
         return
 
+
     if code.startswith("set "):
         statement = code[4:]
 
@@ -117,14 +145,78 @@ def run_code(code):
         name, value = statement.split("=", 1)
         name = name.strip()
 
-        if not name.isidentifier():
-            print("NOVA Error: Invalid variable name")
-            return
-
         try:
-            variables[name] = get_value(value)
+            target = ast.parse(name, mode="eval").body
+            new_value = get_value(value)
+
+            if isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name):
+                list_name = target.value.id
+                index = ast.literal_eval(target.slice)
+
+                if list_name not in variables:
+                    raise ValueError(f"Unknown variable: {list_name}")
+
+                if not isinstance(variables[list_name], list):
+                    raise ValueError(f"{list_name} is not a list")
+
+                if not isinstance(index, int):
+                    raise ValueError("List index must be an integer")
+
+                variables[list_name][index] = new_value
+
+            elif isinstance(target, ast.Name):
+                variables[name] = new_value
+
+            else:
+                raise ValueError("Invalid assignment target")
+
+        except (ValueError, SyntaxError, IndexError, TypeError) as error:
+            print(f"NOVA Error: {error}")
+
+
+    elif code.startswith("append "):
+        try:
+            parts = code[7:].split(",", 1)
+
+            if len(parts) != 2:
+                raise ValueError("Usage: append list, value")
+
+            name = parts[0].strip()
+
+            if name not in variables:
+                raise ValueError(f"Unknown variable: {name}")
+
+            if not isinstance(variables[name], list):
+                raise ValueError(f"{name} is not a list")
+
+            variables[name].append(get_value(parts[1]))
+
         except ValueError as error:
             print(f"NOVA Error: {error}")
+
+
+    elif code.startswith("remove "):
+        try:
+            parts = code[7:].split(",", 1)
+
+            if len(parts) != 2:
+                raise ValueError("Usage: remove list, value")
+
+            name = parts[0].strip()
+
+            if name not in variables:
+                raise ValueError(f"Unknown variable: {name}")
+
+            if not isinstance(variables[name], list):
+                raise ValueError(f"{name} is not a list")
+
+            item = get_value(parts[1])
+            variables[name].remove(item)
+
+        except ValueError as error:
+            print(f"NOVA Error: {error}")
+
+
 
     elif code.startswith("display "):
         try:
@@ -153,17 +245,17 @@ def run_code(code):
         print("NOVA Error: Unknown command")
 
 
-
 def execute_block(lines):
     i = 0
 
     while i < len(lines):
         code = lines[i].strip()
 
-        if not code:
+        if not code or code.startswith("#"):
             i += 1
             continue
 
+        # IF / ELIF / ELSE
         if code.startswith("if "):
             branches = [(code[3:].strip(), [])]
             else_lines = None
@@ -174,7 +266,7 @@ def execute_block(lines):
             while i < len(lines):
                 line = lines[i].strip()
 
-                if line.startswith("if "):
+                if line.startswith(("if ", "repeat ", "while ")):
                     depth += 1
 
                 elif line == "end":
@@ -222,7 +314,85 @@ def execute_block(lines):
             except Exception:
                 print("NOVA Error: Invalid condition")
 
-        elif code in ("else", "elif") or code.startswith("elif "):
+        # REPEAT LOOP
+        elif code.startswith("repeat "):
+            try:
+                count = get_value(code[7:].strip())
+
+                if not isinstance(count, int) or isinstance(count, bool):
+                    raise ValueError("Repeat count must be an integer")
+
+                if count < 0 or count > 10000:
+                    raise ValueError("Repeat count must be between 0 and 10000")
+
+                body = []
+                depth = 1
+                i += 1
+
+                while i < len(lines):
+                    line = lines[i].strip()
+
+                    if line.startswith(("if ", "repeat ", "while ")):
+                        depth += 1
+
+                    elif line == "end":
+                        depth -= 1
+                        if depth == 0:
+                            break
+
+                    body.append(lines[i])
+                    i += 1
+
+                if depth != 0:
+                    print("NOVA Error: Missing end")
+                    return
+
+                for _ in range(count):
+                    execute_block(body)
+
+            except ValueError as error:
+                print(f"NOVA Error: {error}")
+
+        # WHILE LOOP
+        elif code.startswith("while "):
+            condition = code[6:].strip()
+            body = []
+            depth = 1
+            i += 1
+
+            while i < len(lines):
+                line = lines[i].strip()
+
+                if line.startswith(("if ", "repeat ", "while ")):
+                    depth += 1
+
+                elif line == "end":
+                    depth -= 1
+                    if depth == 0:
+                        break
+
+                body.append(lines[i])
+                i += 1
+
+            if depth != 0:
+                print("NOVA Error: Missing end")
+                return
+
+            try:
+                iterations = 0
+
+                while eval(condition, {"__builtins__": {}}, variables):
+                    execute_block(body)
+                    iterations += 1
+
+                    if iterations >= 10000:
+                        print("NOVA Error: While loop limit reached")
+                        break
+
+            except Exception:
+                print("NOVA Error: Invalid while condition")
+
+        elif code.startswith("elif ") or code == "else":
             print(f"NOVA Error: Unexpected {code}")
             return
 
@@ -278,8 +448,9 @@ def main():
             if depth > 0:
                 pending_block.append(code)
 
-                if stripped.startswith("if "):
+                if stripped.startswith(("if ", "repeat ", "while ")):
                     depth += 1
+                   
                 elif stripped == "end":
                     depth -= 1
 
@@ -287,7 +458,7 @@ def main():
                     execute_block(pending_block)
                     pending_block = []
 
-            elif stripped.startswith("if "):
+            elif stripped.startswith(("if ", "repeat ", "while ")): 
                 pending_block = [code]
                 depth = 1
 

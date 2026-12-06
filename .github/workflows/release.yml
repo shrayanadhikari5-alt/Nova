@@ -60,9 +60,16 @@ jobs:
             -w /io \
             quay.io/pypa/manylinux2014_x86_64 \
             /bin/bash -c '
-              PY=/opt/python/cp312-cp312/bin/python
-              $PY -m pip install --disable-pip-version-check pyinstaller
-              $PY -m PyInstaller --clean --onefile --name nova nova.py
+              curl -fsSLO https://www.python.org/ftp/python/3.12.12/Python-3.12.12.tgz
+              tar -xzf Python-3.12.12.tgz
+              cd Python-3.12.12
+              CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install
+              make -j2
+              make install
+              export LD_LIBRARY_PATH=/opt/nova-python/lib
+              /opt/nova-python/bin/python3.12 -m pip install --disable-pip-version-check pyinstaller
+              cd /io
+              LD_LIBRARY_PATH=/opt/nova-python/lib /opt/nova-python/bin/python3.12 -m PyInstaller --clean --onefile --name nova nova.py
             '
 
       - name: Package Windows

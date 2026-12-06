@@ -3,6 +3,8 @@
 
 import ast
 import csv
+import sys
+
 try:
     import readline
 except ImportError:
@@ -469,7 +471,10 @@ def main():
             print("\nGoodbye!")
             break
 
-
-
 if __name__ == "__main__":
+    if "--version" in sys.argv:
+        print("NOVA 0.1.2")
+        sys.exit(0)
+
     main()
+

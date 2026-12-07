@@ -99,6 +99,7 @@ jobs:
       - name: Package Linux
         if: runner.os == 'Linux'
         run: |
+          sudo chown -R "$(id -u):$(id -g)" dist
           mkdir -p dist/NOVA-linux-x86_64
           cp dist/nova dist/NOVA-linux-x86_64/nova
           cp installers/linux/install.sh dist/NOVA-linux-x86_64/install.sh

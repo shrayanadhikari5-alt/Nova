@@ -79,13 +79,14 @@ jobs:
               find /opt/nova-openssl -maxdepth 4 \( -name ssl.h -o -name "libssl.so*" -o -name "libcrypto.so*" \) -print
               test -f /opt/nova-openssl/include/openssl/ssl.h
               cd /io/Python-3.12.12
+              export LD_LIBRARY_PATH=/opt/nova-openssl/lib:/opt/nova-openssl/lib64
               py_cv_module__tkinter=n/a CPPFLAGS="-I/opt/nova-openssl/include" LDFLAGS="-L/opt/nova-openssl/lib64 -L/opt/nova-openssl/lib" PKG_CONFIG_PATH="/opt/nova-openssl/lib64/pkgconfig:/opt/nova-openssl/lib/pkgconfig" CFLAGS="-O2 -march=x86-64 -mtune=generic" ./configure --prefix=/opt/nova-python --enable-shared --with-ensurepip=install --with-openssl=/opt/nova-openssl --with-openssl-rpath=auto
               make -j2
               make install
-              export LD_LIBRARY_PATH=/opt/nova-python/lib
+              export LD_LIBRARY_PATH=/opt/nova-python/lib:/opt/nova-openssl/lib:/opt/nova-openssl/lib64
               /opt/nova-python/bin/python3.12 -m pip install --disable-pip-version-check pyinstaller
               cd /io
-              LD_LIBRARY_PATH=/opt/nova-python/lib /opt/nova-python/bin/python3.12 -m PyInstaller --clean --onefile --name nova nova.py
+              LD_LIBRARY_PATH=/opt/nova-python/lib:/opt/nova-openssl/lib:/opt/nova-openssl/lib64 /opt/nova-python/bin/python3.12 -m PyInstaller --clean --onefile --name nova nova.py
             '
 
       - name: Package Windows

@@ -2,6 +2,7 @@ import json
 import os
 import platform
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -15,13 +16,40 @@ REPO = "shrayanadhikari5-alt/Nova"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 
 
-def download(url, destination):
+def create_ssl_context(system):
+    if system != "Linux":
+        return None
+
+    context = ssl.create_default_context()
+
+    # Respect certificate locations explicitly configured by the user.
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return context
+
+    certificate_paths = (
+        "/etc/ssl/cert.pem",
+        "/etc/ssl/certs/ca-certificates.crt",
+        "/etc/pki/tls/certs/ca-bundle.crt",
+        "/etc/ssl/ca-bundle.pem",
+    )
+
+    for certificate_path in certificate_paths:
+        if Path(certificate_path).is_file():
+            context.load_verify_locations(cafile=certificate_path)
+            break
+
+    return context
+
+
+def download(url, destination, context=None):
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "NOVA-Updater"}
     )
 
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with urllib.request.urlopen(
+        request, timeout=60, context=context
+    ) as response:
         with open(destination, "wb") as file:
             shutil.copyfileobj(response, file)
 
@@ -65,6 +93,7 @@ def update_nova(current_version):
     print("Checking for NOVA updates...")
 
     try:
+        ssl_context = create_ssl_context(system)
         request = urllib.request.Request(
             API,
             headers={
@@ -73,7 +102,9 @@ def update_nova(current_version):
             }
         )
 
-        with urllib.request.urlopen(request, timeout=20) as response:
+        with urllib.request.urlopen(
+            request, timeout=20, context=ssl_context
+        ) as response:
             release = json.loads(response.read().decode("utf-8"))
 
         latest = release["tag_name"].removeprefix("v")
@@ -118,7 +149,7 @@ def update_nova(current_version):
 
         temporary = Path(tempfile.mkdtemp(prefix="nova-update-"))
         archive = temporary / asset
-        download(download_url, archive)
+        download(download_url, archive, context=ssl_context)
 
         new_binary = temporary / (
             "nova.exe" if system == "Windows" else "nova"

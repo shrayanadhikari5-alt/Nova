@@ -446,7 +446,8 @@ def main():
 
     print()
     print(":::::::::::NOVA Programming Language:::::::::::")
-    print("Type 'exit' to quit\n")
+    print("◆ Type 'help' for commands")
+    print("⏻ Type 'exit' to quit\n")
 
     pending_block = []
     depth = 0

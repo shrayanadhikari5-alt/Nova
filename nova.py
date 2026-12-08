@@ -116,9 +116,10 @@ def run_code(code, line_number=None):
 ║  ┌──────────┬─────────────────────────────────────────┐   ║
 ║  │ repeat   │ Repeat code a number of times           │   ║
 ║  │ while    │ Repeat while a condition is true        │   ║
+║  │ for      │ Iterate over each item in a collection  │   ║
 ║  │ end      │ End a loop                              │   ║
-║  └──────────┴─────────────────────────────────────────┘   ║ 
-║                                                          ║ 
+║  └──────────┴─────────────────────────────────────────┘   ║
+║                                                          ║
 ║  FUNCTIONS                                                ║
 ║  ┌──────────┬─────────────────────────────────────────┐   ║
 ║  │ function │ Define a function                       │   ║
@@ -229,11 +230,11 @@ def run_code(code, line_number=None):
 
     elif code.startswith("display "):
         try:
-            values = next(csv.reader([code[8:]], skipinitialspace=True, quoting=csv.QUOTE_NONE))
+            parsed = ast.parse(f"({code[8:]},)", mode="eval").body
+            values = [ast.unparse(value) for value in parsed.elts]
             result = []
 
             for v in values:
-                v = v.strip()
                 result.append(str(get_value(v)))
 
             print(" ".join(result))
@@ -285,7 +286,7 @@ def execute_block(lines, start_line=1, show_line_numbers=True):
                 line, current_line = numbered_lines[i]
                 line = line.strip()
 
-                if line.startswith(("if ", "repeat ", "while ")):
+                if line.startswith(("if ", "repeat ", "while ", "for ")):
                     depth += 1
 
                 elif line == "end":
@@ -348,7 +349,7 @@ def execute_block(lines, start_line=1, show_line_numbers=True):
                     line, current_line = numbered_lines[i]
                     line = line.strip()
 
-                    if line.startswith(("if ", "repeat ", "while ")):
+                    if line.startswith(("if ", "repeat ", "while ", "for ")):
                         depth += 1
 
                     elif line == "end":
@@ -369,6 +370,55 @@ def execute_block(lines, start_line=1, show_line_numbers=True):
             except ValueError as error:
                 report_error(error, line_number if show_line_numbers else None)
 
+        # FOR LOOP
+        elif code.startswith("for "):
+            statement = code[4:].strip()
+            body = []
+            depth = 1
+            i += 1
+
+            while i < len(numbered_lines):
+                line, current_line = numbered_lines[i]
+                line = line.strip()
+
+                if line.startswith(("if ", "repeat ", "while ", "for ")):
+                    depth += 1
+
+                elif line == "end":
+                    depth -= 1
+                    if depth == 0:
+                        break
+
+                body.append(numbered_lines[i])
+                i += 1
+
+            if depth != 0:
+                report_error("Missing end", line_number if show_line_numbers else None)
+                return
+
+            try:
+                variable, separator, expression = statement.partition(" in ")
+
+                if not separator or not variable.isidentifier() or not expression.strip():
+                    raise ValueError("Usage: for variable in iterable")
+
+                iterable = get_value(expression.strip())
+
+                if not isinstance(iterable, (list, tuple, str)):
+                    raise ValueError("For loop requires a list, tuple, or string")
+
+                items = list(iterable)
+
+                if len(items) > 10000:
+                    raise ValueError("For loop limit is 10000 items")
+
+                for item in items:
+                    variables[variable] = item
+                    execute_block(body, show_line_numbers=show_line_numbers)
+
+            except ValueError as error:
+                report_error(error, line_number if show_line_numbers else None)
+
         # WHILE LOOP
         elif code.startswith("while "):
             condition = code[6:].strip()
@@ -380,7 +430,7 @@ def execute_block(lines, start_line=1, show_line_numbers=True):
                 line, current_line = numbered_lines[i]
                 line = line.strip()
 
-                if line.startswith(("if ", "repeat ", "while ")):
+                if line.startswith(("if ", "repeat ", "while ", "for ")):
                     depth += 1
 
                 elif line == "end":
@@ -467,9 +517,9 @@ def main():
             if depth > 0:
                 pending_block.append((code, line_number))
 
-                if stripped.startswith(("if ", "repeat ", "while ")):
+                if stripped.startswith(("if ", "repeat ", "while ", "for ")):
                     depth += 1
-                   
+
                 elif stripped == "end":
                     depth -= 1
 
@@ -477,7 +527,7 @@ def main():
                     execute_block(pending_block, show_line_numbers=False)
                     pending_block = []
 
-            elif stripped.startswith(("if ", "repeat ", "while ")): 
+            elif stripped.startswith(("if ", "repeat ", "while ", "for ")):
                 pending_block = [(code, line_number)]
                 depth = 1
 

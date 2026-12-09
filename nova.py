@@ -13,7 +13,7 @@ except ImportError:
 try:
     from _nova_build_version import VERSION
 except ImportError:
-    VERSION = "0.1.13"
+    VERSION = "0.1.14"
 
 variables = {}
 

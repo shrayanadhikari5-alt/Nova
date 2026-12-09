@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -41,17 +43,101 @@ def create_ssl_context(system):
     return context
 
 
+class Spinner:
+    def __init__(self, message):
+        self.message = message
+        self.running = threading.Event()
+        self.thread = None
+        self.animated = sys.stdout.isatty()
+        self.frames = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+
+    def start(self):
+        if not self.animated:
+            print(f"  {self.message}")
+            return
+        self.running.set()
+        self.thread = threading.Thread(target=self._animate, daemon=True)
+        self.thread.start()
+
+    def _animate(self):
+        index = 0
+        while self.running.is_set():
+            frame = self.frames[index % len(self.frames)]
+            sys.stdout.write(
+                f"\r\033[96m  {frame}\033[0m {self.message}\033[K"
+            )
+            sys.stdout.flush()
+            index += 1
+            time.sleep(0.1)
+
+    def stop(self):
+        self.running.clear()
+        if self.thread:
+            self.thread.join()
+        if self.animated:
+            sys.stdout.write("\r\033[K")
+            sys.stdout.flush()
+
+    def finish(self, message):
+        self.stop()
+        color = "\033[92m" if sys.stdout.isatty() else ""
+        reset = "\033[0m" if sys.stdout.isatty() else ""
+        print(f"  {color}✓ {message}{reset}")
+
+
 def download(url, destination, context=None):
     request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "NOVA-Updater"}
+        url, headers={"User-Agent": "NOVA-Updater"}
     )
 
     with urllib.request.urlopen(
         request, timeout=60, context=context
     ) as response:
-        with open(destination, "wb") as file:
-            shutil.copyfileobj(response, file)
+        total = int(response.headers.get("Content-Length", 0) or 0)
+        downloaded = 0
+        chunk_size = 64 * 1024
+        status = (
+            Spinner("Downloading package...")
+            if not total or not sys.stdout.isatty()
+            else None
+        )
+
+        if status:
+            status.start()
+
+        try:
+            with open(destination, "wb") as file:
+                while True:
+                    chunk = response.read(chunk_size)
+                    if not chunk:
+                        break
+                    file.write(chunk)
+                    downloaded += len(chunk)
+
+                    if total and sys.stdout.isatty():
+                        percent = min(100, downloaded * 100 // total)
+                        width = 30
+                        filled = min(width, width * downloaded // total)
+                        bar = "█" * filled + "░" * (width - filled)
+                        sys.stdout.write(
+                            f"\r  \033[94m[{bar}]\033[0m {percent:3d}%"
+                        )
+                        sys.stdout.flush()
+            if not status:
+                print()
+        except Exception:
+            if status:
+                status.stop()
+            raise
+        else:
+            if status:
+                status.finish("Download completed")
+            else:
+                print()
+                color = "\033[92m" if sys.stdout.isatty() else ""
+                reset = "\033[0m" if sys.stdout.isatty() else ""
+                print(f"  {color}✓ Download completed{reset}")
+
 
 
 def update_nova(current_version):
@@ -90,22 +176,28 @@ def update_nova(current_version):
         print("Please install NOVA using the official installer first.")
         return
 
-    print("Checking for NOVA updates...")
-
     try:
-        ssl_context = create_ssl_context(system)
-        request = urllib.request.Request(
-            API,
-            headers={
-                "User-Agent": "NOVA-Updater",
-                "Accept": "application/vnd.github+json"
-            }
-        )
+        status = Spinner("Checking for NOVA updates...")
+        status.start()
+        try:
+            ssl_context = create_ssl_context(system)
+            request = urllib.request.Request(
+                API,
+                headers={
+                    "User-Agent": "NOVA-Updater",
+                    "Accept": "application/vnd.github+json"
+                }
+            )
 
-        with urllib.request.urlopen(
-            request, timeout=20, context=ssl_context
-        ) as response:
-            release = json.loads(response.read().decode("utf-8"))
+            with urllib.request.urlopen(
+                request, timeout=20, context=ssl_context
+            ) as response:
+                release = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            status.stop()
+            raise
+
+        status.finish("Update check complete")
 
         latest = release["tag_name"].removeprefix("v")
         try:
@@ -155,57 +247,76 @@ def update_nova(current_version):
             "nova.exe" if system == "Windows" else "nova"
         )
 
-        if asset.endswith(".zip"):
-            with zipfile.ZipFile(archive) as package:
-                member = (
-                    "nova.exe" if system == "Windows" else "nova"
-                )
-                with package.open(member) as source:
+        status = Spinner("Extracting update package...")
+        status.start()
+        try:
+            if asset.endswith(".zip"):
+                with zipfile.ZipFile(archive) as package:
+                    member = "nova.exe" if system == "Windows" else "nova"
+                    with package.open(member) as source_file:
+                        with open(new_binary, "wb") as destination:
+                            shutil.copyfileobj(source_file, destination)
+            else:
+                with tarfile.open(archive, "r:gz") as package:
+                    member = next(
+                        item for item in package.getmembers()
+                        if item.isfile() and item.name.endswith("/nova")
+                    )
+                    extracted = package.extractfile(member)
                     with open(new_binary, "wb") as destination:
-                        shutil.copyfileobj(source, destination)
-
+                        shutil.copyfileobj(extracted, destination)
+        except Exception:
+            status.stop()
+            raise
         else:
-            with tarfile.open(archive, "r:gz") as package:
-                member = next(
-                    item for item in package.getmembers()
-                    if item.isfile() and item.name.endswith("/nova")
-                )
-                source = package.extractfile(member)
-                with open(new_binary, "wb") as destination:
-                    shutil.copyfileobj(source, destination)
-
-        print("Installing update...")
+            status.finish("Package extracted")
 
         if system == "Windows":
-            script = temporary / "install-update.ps1"
-            script.write_text(
-                "param([int]$ParentPid, [string]$Source, [string]$Destination)\n"
-                "while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) "
-                "{ Start-Sleep -Milliseconds 300 }\n"
-                "Copy-Item -LiteralPath $Source -Destination $Destination -Force\n"
-                "Write-Host 'NOVA update installed successfully!'\n"
-            )
+            status = Spinner("Scheduling installation...")
+            status.start()
+            try:
+                script = temporary / "install-update.ps1"
+                script.write_text(
+                    "param([int]$ParentPid, [string]$Source, [string]$Destination)\n"
+                    "while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) "
+                    "{ Start-Sleep -Milliseconds 300 }\n"
+                    "Copy-Item -LiteralPath $Source -Destination $Destination -Force\n"
+                    "Write-Host 'NOVA update installed successfully!'\n"
+                )
 
-            subprocess.Popen(
-                [
-                    "powershell.exe",
-                    "-NoProfile",
-                    "-ExecutionPolicy", "Bypass",
-                    "-File", str(script),
-                    str(os.getpid()),
-                    str(new_binary),
-                    str(install_path)
-                ],
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
-            )
+                subprocess.Popen(
+                    [
+                        "powershell.exe",
+                        "-NoProfile",
+                        "-ExecutionPolicy", "Bypass",
+                        "-File", str(script),
+                        str(os.getpid()),
+                        str(new_binary),
+                        str(install_path)
+                    ],
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                )
+            except Exception:
+                status.stop()
+                raise
+            else:
+                status.finish("Installation scheduled")
 
             print("Update scheduled. Close this terminal command to finish.")
             return
 
-        replacement = install_path.with_name(install_path.name + ".new")
-        shutil.copy2(new_binary, replacement)
-        replacement.chmod(0o755)
-        os.replace(replacement, install_path)
+        status = Spinner("Installing NOVA...")
+        status.start()
+        try:
+            replacement = install_path.with_name(install_path.name + ".new")
+            shutil.copy2(new_binary, replacement)
+            replacement.chmod(0o755)
+            os.replace(replacement, install_path)
+        except Exception:
+            status.stop()
+            raise
+        else:
+            status.finish("Installation completed")
 
         print(f"\nNOVA {latest} successfully installed!")
         print("Run 'nova --version' to check your version.")

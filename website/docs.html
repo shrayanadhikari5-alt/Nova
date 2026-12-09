@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official NOVA documentation: learn about the project, installation, system requirements and support.">
+    <title>Documentation — NOVA Programming Language</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 95px;
+        }
+
+        body {
+            background: #080F1C;
+            color: #FFFFFF;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        header {
+            min-height: 75px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #26364B;
+            position: sticky;
+            top: 0;
+            background: rgba(8, 15, 28, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            color: #B6C5D8;
+            font-size: 14px;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #55C7FF;
+        }
+
+        .download-nav {
+            background: #168BCB;
+            color: white;
+            padding: 9px 17px;
+            border-radius: 7px;
+        }
+
+        .download-nav:hover {
+            color: white;
+            background: #20A5E8;
+        }
+
+        .hero {
+            max-width: 1100px;
+            margin: auto;
+            padding: 75px 30px 55px;
+        }
+
+        .tag {
+            display: inline-block;
+            color: #55C7FF;
+            background: #10283D;
+            border: 1px solid #245477;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 6vw, 56px);
+            line-height: 1.15;
+            margin-top: 22px;
+        }
+
+        .blue {
+            color: #55C7FF;
+        }
+
+        .hero-description {
+            color: #C0CCDB;
+            max-width: 650px;
+            font-size: 16px;
+            margin-top: 17px;
+        }
+
+        .docs-layout {
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 30px 80px;
+            display: grid;
+            grid-template-columns: 225px minmax(0, 1fr);
+            gap: 35px;
+            align-items: start;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            background: #0D1929;
+            border: 1px solid #26364B;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 13px;
+            color: #8296AF;
+            letter-spacing: 1px;
+            margin-bottom: 13px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 9px 10px;
+            margin: 3px 0;
+            border-radius: 6px;
+            color: #B6C5D8;
+            font-size: 13px;
+        }
+
+        .sidebar a:hover {
+            color: #55C7FF;
+            background: #111F32;
+        }
+
+        .content {
+            min-width: 0;
+        }
+
+        .doc-section {
+            background: #0D1929;
+            border: 1px solid #26364B;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            scroll-margin-top: 100px;
+        }
+
+        .doc-section h2 {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .doc-section h3 {
+            font-size: 17px;
+            margin: 23px 0 8px;
+        }
+
+        .doc-section p {
+            color: #B6C5D8;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .doc-section ul {
+            color: #B6C5D8;
+            font-size: 14px;
+            padding-left: 22px;
+            margin: 10px 0 15px;
+        }
+
+        .doc-section li {
+            margin: 7px 0;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #111F32;
+            border: 1px solid #263D58;
+            border-radius: 9px;
+            padding: 19px;
+        }
+
+        .card h3 {
+            margin: 0 0 7px;
+            font-size: 16px;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .text-link {
+            color: #55C7FF;
+            font-weight: bold;
+        }
+
+        .text-link:hover {
+            text-decoration: underline;
+        }
+
+        .button {
+            display: inline-block;
+            background: #168BCB;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            background: #20A5E8;
+        }
+
+        .notice {
+            background: #111F32;
+            border: 1px solid #29425F;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 15px;
+            color: #AFC4DA;
+            font-size: 13px;
+        }
+
+        code {
+            background: #111F32;
+            border: 1px solid #29425F;
+            border-radius: 4px;
+            padding: 2px 6px;
+            color: #65D5FF;
+            font-family: monospace;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            background: #080F1C;
+            color: #91A6BF;
+            font-size: 12px;
+            border-top: 1px solid #26364B;
+        }
+
+        @media (max-width: 750px) {
+            header {
+                padding: 14px 5%;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            nav {
+                gap: 13px;
+                font-size: 12px;
+                flex-wrap: wrap;
+            }
+
+            .logo {
+                font-size: 23px;
+            }
+
+            .hero {
+                padding: 55px 22px 35px;
+            }
+
+            .docs-layout {
+                grid-template-columns: 1fr;
+                padding: 0 22px 55px;
+                gap: 20px;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .sidebar-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 3px;
+            }
+
+            .doc-section {
+                padding: 23px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            nav {
+                gap: 10px;
+            }
+
+            nav a {
+                font-size: 11px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-links {
+                grid-template-columns: 1fr;
+            }
+
+            .doc-section h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">⟢ NOVA</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="docs.html" class="active">Docs</a>
+        <a href="index.html#examples">Examples</a>
+        <a href="download.html" class="download-nav">Download</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <span class="tag">OFFICIAL DOCUMENTATION</span>
+
+        <h1>
+            Welcome to <span class="blue">NOVA Docs.</span>
+        </h1>
+
+        <p class="hero-description">
+            Find information about NOVA, learn how to install it,
+            check system requirements and get help when you need it.
+        </p>
+    </section>
+
+    <div class="docs-layout">
+        <aside class="sidebar">
+            <h2>DOCUMENTATION</h2>
+            <div class="sidebar-links">
+                <a href="#about">About NOVA</a>
+                <a href="#installation">Installation</a>
+                <a href="#requirements">System Requirements</a>
+                <a href="#faq">FAQ & Troubleshooting</a>
+                <a href="#contributing">Contributing & Feedback</a>
+            </div>
+        </aside>
+
+        <div class="content">
+
+            <section class="doc-section" id="about">
+                <h2>About NOVA</h2>
+                <p>
+                    NOVA is a lightweight, beginner-friendly programming
+                    language designed to make coding simple and accessible.
+                </p>
+                <p>
+                    It provides an interactive command-line interpreter
+                    and supports running NOVA source files. The project
+                    aims to offer a straightforward environment for
+                    learning, experimenting and building programs.
+                </p>
+                <p>
+                    NOVA is developed as an independent programming language project.
+                    You can explore its source code on
+                    <a class="text-link"
+                       href="https://github.com/shrayanadhikari5-alt/Nova"
+                       target="_blank"
+                       rel="noopener noreferrer">GitHub</a>.
+                </p>
+            </section>
+
+            <section class="doc-section" id="installation">
+                <h2>Installation</h2>
+                <p>
+                    NOVA provides downloads for Windows, Linux and macOS.
+                    Choose the download that matches your operating system.
+                </p>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>Windows</h3>
+                        <p>
+                            Extract the downloaded ZIP archive and run
+                            <code>install.ps1</code> using PowerShell.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Linux</h3>
+                        <p>
+                            Extract the downloaded archive, open its folder
+                            in Terminal and run <code>./install.sh</code>.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>macOS</h3>
+                        <p>
+                            Extract the downloaded ZIP archive, open its
+                            folder in Terminal and run <code>./install.sh</code>.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Source Code</h3>
+                        <p>
+                            The NOVA interpreter source code is available
+                            in the project's GitHub repository.
+                        </p>
+                    </div>
+                </div>
+
+                <a href="download.html" class="button">Go to Downloads</a>
+            </section>
+
+            <section class="doc-section" id="requirements">
+                <h2>System Requirements</h2>
+                <p>
+                    Choose the NOVA download that matches your platform.
+                    The project currently provides the following options:
+                </p>
+
+                <ul>
+                    <li>Windows 10 and Windows 11</li>
+                    <li>Linux distributions on x86-64 systems</li>
+                    <li>macOS on Apple Silicon</li>
+                    <li>macOS on Intel processors</li>
+                </ul>
+
+                <div class="notice">
+                    <strong>Running from source:</strong>
+                    Python 3 is required when running the interpreter
+                    directly with <code>python nova.py</code>.
+                </div>
+            </section>
+
+            <section class="doc-section" id="faq">
+                <h2>FAQ & Troubleshooting</h2>
+
+                <h3>Where can I download NOVA?</h3>
+                <p>
+                    Visit the <a class="text-link" href="download.html">Download page</a>
+                    to find the available platform downloads.
+                </p>
+
+                <h3>How do I install NOVA on Windows?</h3>
+                <p>
+                    Extract the downloaded ZIP archive and run
+                    <code>install.ps1</code> using PowerShell.
+                </p>
+
+                <h3>How do I install NOVA on Linux or macOS?</h3>
+                <p>
+                    Extract the downloaded archive, open its folder
+                    in Terminal and run <code>./install.sh</code>.
+                </p>
+
+                <h3>Where can I find the source code?</h3>
+                <p>
+                    Visit the
+                    <a class="text-link"
+                       href="https://github.com/shrayanadhikari5-alt/Nova"
+                       target="_blank"
+                       rel="noopener noreferrer">NOVA GitHub repository</a>.
+                </p>
+            </section>
+
+            <section class="doc-section" id="contributing">
+                <h2>Contributing & Feedback</h2>
+                <p>
+                    NOVA is an evolving project, and feedback can help
+                    make it better. You can explore the source code,
+                    share suggestions and report problems through
+                    the project's GitHub repository.
+                </p>
+                <a class="button"
+                   href="https://github.com/shrayanadhikari5-alt/Nova"
+                   target="_blank"
+                   rel="noopener noreferrer">Visit NOVA on GitHub</a>
+            </section>
+
+        </div>
+    </div>
+</main>
+
+<footer>
+    ⟢ NOVA Programming Language · Official Documentation
+</footer>
+
+</body>
+</html>

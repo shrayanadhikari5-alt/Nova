@@ -25,7 +25,7 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="0.1.6"
+            VERSION="0.1.13"
           fi
           echo "VERSION = \"$VERSION\"" > _nova_build_version.py
 

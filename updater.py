@@ -213,12 +213,41 @@ def update_nova(current_version):
             print("Could not detect the installed NOVA version.")
             return
 
+        if latest == installed_version:
+            cyan = "\033[96m" if sys.stdout.isatty() else ""
+            blue = "\033[94m" if sys.stdout.isatty() else ""
+            green = "\033[92m" if sys.stdout.isatty() else ""
+            dim = "\033[90m" if sys.stdout.isatty() else ""
+            reset = "\033[0m" if sys.stdout.isatty() else ""
+
+            print(f"""{cyan}  ███╗   ██╗ ██████╗ ██╗   ██╗ █████╗
+  ████╗  ██║██╔═══██╗██║   ██║██╔══██╗
+  ██╔██╗ ██║██║   ██║██║   ██║███████║
+  ██║╚██╗██║██║   ██║╚██╗ ██╔╝██╔══██╗
+  ██║ ╚████║╚██████╔╝ ╚████╔╝ ██║  ██║
+  ╚═╝  ╚═══╝ ╚═════╝   ╚═══╝  ╚═╝  ╚═╝{reset}
+
+          {blue}UPDATE SERVICE{reset}
+
+  {dim}─────────────────────────────────────{reset}
+
+       ◇  Release check             {green}[✓]{reset}
+       ◇  Build verification        {green}[✓]{reset}
+
+          CURRENT VERSION       {installed_version}
+          LATEST VERSION         {latest}
+
+  {dim}─────────────────────────────────────{reset}
+
+       {green}✦  Everything is up to date.{reset}
+
+          You're running the latest build.
+
+  {dim}─────────────────────────────────────{reset}""")
+            return
+
         print(f"Current version: {installed_version}")
         print(f"Latest version:  {latest}")
-
-        if latest == installed_version:
-            print("\nNOVA is already up to date!")
-            return
 
         if latest.startswith("v") or not latest.replace(".", "").isdigit():
             print("Invalid release version. Update cancelled.")

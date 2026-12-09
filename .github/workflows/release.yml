@@ -68,7 +68,7 @@ jobs:
               set -e
               curl -fsSLO https://www.python.org/ftp/python/3.12.12/Python-3.12.12.tgz
               tar -xzf Python-3.12.12.tgz
-              yum install -y zlib-devel bzip2-devel libffi-devel xz-devel perl perl-IPC-Cmd perl-Time-Piece tcl-devel tk-devel
+              yum install -y zlib-devel bzip2-devel libffi-devel xz-devel readline-devel ncurses-devel perl perl-IPC-Cmd perl-Time-Piece tcl-devel tk-devel
               curl -fsSLO https://www.openssl.org/source/openssl-3.5.10.tar.gz
               tar -xzf openssl-3.5.10.tar.gz
               cd openssl-3.5.10
@@ -84,6 +84,7 @@ jobs:
               make -j2
               make install
               export LD_LIBRARY_PATH=/opt/nova-python/lib:/opt/nova-openssl/lib:/opt/nova-openssl/lib64
+              /opt/nova-python/bin/python3.12 -c "import readline; print(readline.__file__)"
               /opt/nova-python/bin/python3.12 -m pip install --disable-pip-version-check pyinstaller
               cd /io
               LD_LIBRARY_PATH=/opt/nova-python/lib:/opt/nova-openssl/lib:/opt/nova-openssl/lib64 /opt/nova-python/bin/python3.12 -m PyInstaller --clean --onefile --name nova nova.py
